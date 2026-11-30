@@ -6,7 +6,7 @@
  *      - ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน
  * 2) คัดลอก URL ที่ลงท้ายด้วย /exec มาใส่ใน apiUrl ด้านล่าง แล้วกด Commit
  *
- * ตัวอย่าง: apiUrl: 'https://script.google.com/macros/s/AKfycbx.../exec'
+ * ตัวอย่าง: apiUrl: 'https://script.google.com/macros/s/AKfycbx689npZO6A2SEyOQeWLI6jB_otF0woZMLaOuCSQorkRapJXX7M6pPJ29JAugB320Hxrg/exec'
  */
 window.TT_CONFIG = {
   apiUrl: ''
