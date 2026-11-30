@@ -9,5 +9,5 @@
  * ตัวอย่าง: apiUrl: 'https://script.google.com/macros/s/AKfycbx.../exec'
  */
 window.TT_CONFIG = {
-  apiUrl: ''
+  apiUrl: 'https://script.google.com/macros/s/AKfycbx689npZO6A2SEyOQeWLI6jB_otF0woZMLaOuCSQorkRapJXX7M6pPJ29JAugB320Hxrg/exec'
 };
