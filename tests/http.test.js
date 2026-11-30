@@ -1,0 +1,33 @@
+// ทดสอบ doPost (โหมด GitHub Pages) + setup แบบโปรเจกต์แยก (clasp)
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const ctx = { console, Proxy, setTimeout, JSON, Math, Date, __MOCK_STANDALONE__: true }; ctx.globalThis = ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, 'mock-gas.js'), 'utf8'), ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'Code.gs'), 'utf8'), ctx);
+ctx.Logger = { log() {} };
+let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) fails++; };
+const post = (fn, ...args) => { const o = ctx.doPost({ postData: { contents: JSON.stringify({ fn, args }) } }); ok(o._m === 'application/json', ''); return JSON.parse(o.getContent()); };
+const quiet = (fn, ...args) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ fn, args }) } }).getContent());
+
+ctx.setup();
+ok(ctx.PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID') === 'mock-sheet', 'setup แบบโปรเจกต์แยก: สร้าง Sheet ฐานข้อมูลและจำ ID');
+let r = quiet('apiPublicInfo');
+ok(r.ok && r.data.schoolName === 'โรงเรียนของฉัน', 'doPost apiPublicInfo');
+r = quiet('apiLogin', 'admin', 'wrong', false);
+ok(!r.ok && /ไม่ถูกต้อง/.test(r.error), 'ข้อผิดพลาดส่งกลับเป็น {ok:false,error}');
+r = quiet('apiLogin', 'admin', 'admin1234', true);
+const tok = r.data.token;
+ok(r.ok && tok && r.data.state.user.role === 'admin', 'ล็อกอินผ่าน doPost');
+r = quiet('apiBootstrap', 'bogus');
+ok(!r.ok && /SESSION_EXPIRED/.test(r.error), 'token ปลอม → SESSION_EXPIRED');
+ok(!quiet('setup').ok && !quiet('readAll_', 'Users').ok && !quiet('hash_', 'a', 'b').ok, 'เรียกฟังก์ชันภายใน (setup, readAll_) ผ่าน API ไม่ได้');
+ok(!quiet('constructor').ok && !quiet('__proto__').ok && !quiet('hasOwnProperty').ok, 'กันชื่อแปลก ๆ (constructor, __proto__)');
+const bad = JSON.parse(ctx.doPost({ postData: { contents: 'not json' } }).getContent());
+ok(!bad.ok, 'body ไม่ใช่ JSON → error');
+ok(!JSON.parse(ctx.doPost({}).getContent()).ok, 'ไม่มี body → error');
+r = quiet('apiApplySchoolTemplate', tok, { rooms: { 'อ.3': 5, 'ป.1': 9, 'ป.2': 9, 'ป.3': 9, 'ป.4': 9, 'ป.5': 9, 'ป.6': 9 }, replacePeriods: true });
+ok(r.ok && r.data.state.classes.length === 59, 'สร้างโครงสร้าง 59 ห้องผ่าน API');
+const size = JSON.stringify(r.data.state).length;
+console.log('    ขนาดข้อมูลตอบกลับ state: ' + Math.round(size / 1024) + ' KB');
+const g = JSON.parse(ctx.doGet().getContent());
+ok(g.ok && g.service === 'timetable-api', 'doGet ไม่มีไฟล์ Index → ตอบสถานะ API');
+console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);

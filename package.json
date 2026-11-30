@@ -1,0 +1,12 @@
+{
+  "name": "school-timetable",
+  "version": "1.4.0",
+  "private": true,
+  "description": "ระบบจัดตารางสอน — หน้าเว็บบน GitHub Pages, ระบบหลังบ้าน Google Apps Script + Google Sheets",
+  "scripts": {
+    "test": "node tests/server.test.js && node tests/school.test.js && node tests/foreign.test.js && node tests/http.test.js",
+    "dev": "node tests/dev-server.js --sample",
+    "push": "clasp push",
+    "deploy": "clasp push && clasp deploy"
+  }
+}
